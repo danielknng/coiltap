@@ -32,4 +32,4 @@ protocol but does not recover tag responses or crack authentication.
 
 ## License
 
-MIT
+GPL-3.0
