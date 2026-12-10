@@ -1,0 +1,14 @@
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/YOUR_HANDLE/coiltap.git
+    commit_sha: REPLACE_WITH_FULL_COMMIT_SHA
+author: YOUR_HANDLE
+short_description: Passive 125 kHz sniffer for a reader terminal's command field.
+description: "@README.md"
+changelog: |
+  ## 1.0
+  - Initial release: named captures, live cell counter, MIT licensed.
+screenshots:
+  - screenshots/menu.png
+  - screenshots/capture.png

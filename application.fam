@@ -1,0 +1,14 @@
+App(
+    appid="coiltap",
+    name="CoilTap",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="coiltap_app",
+    stack_size=2 * 1024,
+    fap_category="RFID",
+    fap_icon="icon.png",
+    fap_version="1.0",
+    fap_author="danielknng",
+    fap_weburl="https://github.com/danielknng/coiltap",
+    fap_description="Passive 125 kHz sniffer: records a reader terminal's command field.",
+    requires=["gui", "storage"],
+)
