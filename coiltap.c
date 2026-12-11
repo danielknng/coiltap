@@ -8,12 +8,11 @@
 #include <storage/storage.h>
 
 #define SNIFF_FREQ_HZ 125000.0f
-#define GAP_THRESHOLD_US 24u
 #define OUT_DIR "/ext/apps_data/coiltap"
-#define STREAM_BUF_BYTES 8192u
+#define STREAM_BUF_BYTES 32768u
 #define STREAM_TRIGGER 64u
 #define READ_CHUNK 512u
-#define RECORD_BYTES (2u * sizeof(uint32_t))
+#define RECORD_BYTES (sizeof(uint32_t))
 #define SETTLE_MS 400u
 #define CT_NAME_MAX 32u
 
@@ -52,22 +51,18 @@ typedef struct {
     char out_path[192];
 } App;
 
-// --- capture ISR: carrier cycles accumulate, a field gap flushes one command cell ---
+// --- capture ISR: one raw record per comparator edge ---
 
-static volatile uint32_t g_carrier_accum_us;
 static volatile uint32_t g_overrun;
 
+// bit31 = reported level, bits0..30 = microseconds since the previous
+// edge. Logging every edge unreduced preserves the reader's envelope
+// dips, which the old carrier/gap threshold collapsed into one total.
 static void coiltap_capture(bool level, uint32_t duration, void* context) {
-    UNUSED(level);
     FuriStreamBuffer* stream = context;
-    if(duration < GAP_THRESHOLD_US) {
-        uint32_t acc = g_carrier_accum_us + duration;
-        g_carrier_accum_us = (acc > 0x3FFFFFFFu) ? 0x3FFFFFFFu : acc;
-        return;
-    }
-    uint32_t record[2] = {g_carrier_accum_us, duration};
-    g_carrier_accum_us = 0;
-    if(furi_stream_buffer_send(stream, record, RECORD_BYTES, 0) != RECORD_BYTES) {
+    uint32_t d = (duration > 0x7FFFFFFFu) ? 0x7FFFFFFFu : duration;
+    uint32_t record = d | (level ? 0x80000000u : 0u);
+    if(furi_stream_buffer_send(stream, &record, RECORD_BYTES, 0) != RECORD_BYTES) {
         g_overrun++;
     }
 }
@@ -89,7 +84,6 @@ static int32_t coiltap_worker(void* context) {
         furi_hal_rfid_tim_read_pause();
         furi_delay_ms(SETTLE_MS);
 
-        g_carrier_accum_us = 0;
         g_overrun = 0;
         furi_hal_rfid_tim_read_capture_start(coiltap_capture, app->stream);
 
@@ -172,7 +166,7 @@ static void coiltap_draw(Canvas* canvas, void* model) {
 
     if(m->running) {
         canvas_set_font(canvas, FontPrimary);
-        snprintf(line, sizeof(line), "Cells: %lu", (unsigned long)m->cells);
+        snprintf(line, sizeof(line), "Edges: %lu", (unsigned long)m->cells);
         canvas_draw_str(canvas, 3, 42, line);
         canvas_set_font(canvas, FontSecondary);
         const char* sp = "|/-\\";
