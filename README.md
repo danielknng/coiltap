@@ -1,6 +1,6 @@
 # CoilTap
 
-Passive 125 kHz LF sniffer for Flipper Zero. CoilTap listens to a reader
+Passive LF sniffer for Flipper Zero. CoilTap listens to a reader
 terminal's field instead of energizing a tag, and logs the receive path's
 edge timing to a file for offline analysis of the reader-to-tag downlink.
 
