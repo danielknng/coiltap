@@ -18,6 +18,12 @@ practice it tracks the field's modulation, not the raw carrier, so the
 reader's downlink appears as edge bursts and an unmodulated field as
 near-silence.
 
+While idle, CoilTap polls the hardware field detector
+(`furi_hal_rfid_field_is_present`) and shows whether a reader field is
+present and at what carrier frequency, so you can confirm coupling
+before recording. During capture each comparator edge is timestamped
+from the cycle counter, independent of the paused read timer.
+
 The capture ISR writes one little-endian `uint32` per comparator edge to
 `/ext/apps_data/coiltap/<name>.bin`: bit 31 is the comparator level, bits
 0..30 are the microseconds since the previous edge. Ther's no thresholding or
@@ -27,7 +33,9 @@ reduction, so the downlink's fine timing survives.
 
 1. Apps -> RFID -> CoilTap -> New capture, type a name.
 2. OK to start. Hold the Flipper's back coil to the reader and trigger a read.
-3. OK to stop. Watch "Edges" climb; keep "Overruns" at zero (move closer if not).
+3. The idle screen shows the detected field and frequency. OK to start,
+   then watch "Edges" and the edges/sec rate climb and "Overruns" stay
+   at zero (move closer if not). OK or Back to stop.
 
 ## Limits
 
