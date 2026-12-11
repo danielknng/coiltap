@@ -9,6 +9,6 @@ App(
     fap_version="1.1",
     fap_author="danielknng",
     fap_weburl="https://github.com/danielknng/coiltap",
-    fap_description="Passive 125 kHz sniffer: records a reader terminal's command field.",
+    fap_description="Passive 125 kHz LF probe: logs comparator edge timing with the field paused, to detect a reader's downlink modulation.",
     requires=["gui", "storage"],
 )
